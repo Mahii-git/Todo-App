@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>To-Do App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+  <div class="bg-white p-6 rounded-lg shadow-md w-full max-w-xl">
+    <h1 class="text-3xl font-bold text-center mb-4 text-gray-800">To-Do App</h1>
+
+    <!-- Input & Add Button -->
+    <div class="flex gap-2 mb-4">
+      <input id="task-input" type="text" placeholder="Add a new task..."
+        class="flex-grow px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400" />
+      <button onclick="addTask()"
+        class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Add</button>
+    </div>
+
+    <!-- Search Bar -->
+    <input id="search-bar" type="text" placeholder="Search tasks..."
+      class="w-full px-4 py-2 mb-4 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
+      oninput="renderTasks()" />
+
+    <!-- Filter Buttons -->
+    <div class="flex justify-center gap-4 mb-4">
+      <button onclick="setFilter('all')"
+        class="filter-btn text-sm px-3 py-1 rounded border bg-blue-100 text-blue-700" id="filter-all">All</button>
+      <button onclick="setFilter('pending')"
+        class="filter-btn text-sm px-3 py-1 rounded border hover:bg-yellow-100 text-yellow-700" id="filter-pending">Pending</button>
+      <button onclick="setFilter('completed')"
+        class="filter-btn text-sm px-3 py-1 rounded border hover:bg-green-100 text-green-700" id="filter-completed">Completed</button>
+    </div>
+
+    <!-- Task List -->
+    <ul id="task-list" class="space-y-2"></ul>
+  </div>
+
+
+  <!-- Javascript -->
+
+
+  <script>
+    let tasks = [];
+    let currentFilter = 'all';
+
+    function addTask() {
+      const input = document.getElementById("task-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      tasks.push({ text, completed: false });
+      input.value = "";
+      renderTasks();
+    }
+   
+    function toggleTask(index) {
+      tasks[index].completed = !tasks[index].completed;
+      renderTasks();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      renderTasks();
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-500', 'text-white');
+      });
+
+      document.getElementById(`filter-${filter}`).classList.add('bg-blue-500', 'text-white');
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const list = document.getElementById("task-list");
+      const searchTerm = document.getElementById("search-bar").value.toLowerCase();
+
+      list.innerHTML = "";
+
+      tasks
+        .map((task, index) => ({ ...task, index }))
+        .filter(task => {
+          if (currentFilter === 'pending' && task.completed) return false;
+          if (currentFilter === 'completed' && !task.completed) return false;
+          return task.text.toLowerCase().includes(searchTerm);
+        })
+        .forEach(task => {
+          const li = document.createElement("li");
+          li.className = `flex justify-between items-center px-4 py-2 rounded border ${task.completed ? 'bg-green-100' : 'bg-yellow-50'}`;
+
+          const span = document.createElement("span");
+          span.textContent = task.text;
+          span.className = `cursor-pointer flex-grow ${task.completed ? 'line-through text-gray-500' : ''}`;
+          span.onclick = () => toggleTask(task.index);
+
+          const del = document.createElement("button");
+          del.textContent = "✕";
+          del.className = "text-red-500 font-bold hover:text-red-700 ml-4";
+          del.onclick = () => deleteTask(task.index);
+
+          li.appendChild(span);
+          li.appendChild(del);
+          list.appendChild(li);
+        });
+    }
+
+    // Initial render
+    renderTasks();
+  </script>
+</body>
+</html>
